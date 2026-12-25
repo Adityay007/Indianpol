@@ -1,175 +1,201 @@
-"""Rebuilds every page. Run from the repository root:  python3 _build/build.py"""
-import json, os, datetime
-U='https://indianpol.com'; TEL='+918052902267'; WA='https://wa.me/918052902267'
-WAT=WA+'?text=Hi%2C%20I%20want%20to%20know%20more%20about%20IndianPol'
-MARK='<svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#2a3aa0"/><path d="M16 5.500 27 14v12.500H5V14z" fill="#fff"/><path d="M12.500 16h7v10.500h-7z" fill="#ffb52e"/></svg>'
-NAV=[('/#story','Explore'),('/#who','Who it is for'),('/#setup','Setup'),('/#security','Security'),('/#faq','Questions'),('/guides/grievance-register/','Free guide'),('/hi/','हिन्दी')]
-NAVH=[('#modules','सुविधाएँ'),('#setup','शुरुआत'),('/','English')]
-PAGES=[('/grievance-management-software/','Grievance management'),('/volunteer-management-software/','Volunteer management'),('/political-crm/','Political CRM')]
-ROLES=[('/mla-office-software/','MLAs and MLCs'),('/mp-constituency-management/','Members of Parliament'),('/ward-management-software/','Councillors'),('/panchayat-management/','Panchayat leaders')]
-urls=[]
-V=datetime.date.today().strftime('%y%m%d')
-def img(n,alt='',cls='',lazy=True): return f'<img src="/assets/img/{n}.webp" alt="{alt}" width="1600" height="1000"'+(f' class="{cls}"' if cls else '')+(' loading="lazy"' if lazy else ' fetchpriority="high"')+'>'
-POST='<picture><source media="(max-width:760px)" srcset="/assets/img/hero-m.webp"><img src="/assets/img/hero.webp" alt="" width="1600" height="1000" fetchpriority="high"></picture>'
-def li(items): return ''.join(f'<li><a href="{a}">{b}</a></li>' for a,b in items)
-def page(path,title,desc,body,lang='en',crumb=None,index=True):
-    hi=lang=='hi'; nav=NAVH if hi else NAV
-    links=''.join(f'<a href="{a}"'+(' lang="hi"' if b=='हिन्दी' else '')+f'>{b}</a>' for a,b in nav)
-    g=[{"@type":"Organization","@id":U+"/#org","name":"IndianPol","url":U+"/","logo":U+"/assets/icon-512.png","contactPoint":{"@type":"ContactPoint","telephone":TEL,"contactType":"sales","areaServed":"IN"}}]
-    if path=='/': g+=[{"@type":"WebSite","name":"IndianPol","url":U+"/","publisher":{"@id":U+"/#org"}},{"@type":"SoftwareApplication","name":"IndianPol","url":U+"/","applicationCategory":"BusinessApplication","operatingSystem":"Web, Android, iOS","description":desc,"publisher":{"@id":U+"/#org"}}]
-    if crumb: g.append({"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":U+"/"},{"@type":"ListItem","position":2,"name":crumb,"item":U+path}]})
-    alt=f'<link rel="alternate" hreflang="en-IN" href="{U}/"><link rel="alternate" hreflang="hi-IN" href="{U}/hi/"><link rel="alternate" hreflang="x-default" href="{U}/">' if path in('/','/hi/') else ''
-    pre=''
-    demo='#contact' if 'id="contact"' in body else '/#contact'
-    head=f'''<!doctype html>
-<html lang="{lang}-IN">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{title}</title>
-<meta name="description" content="{desc}">
-{f'<link rel="canonical" href="{U}{path}">' if index else '<meta name="robots" content="noindex">'}{alt}
-<meta property="og:type" content="website"><meta property="og:site_name" content="IndianPol"><meta property="og:title" content="{title}"><meta property="og:description" content="{desc}"><meta property="og:url" content="{U}{path}"><meta property="og:image" content="{U}/assets/share.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="/assets/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/assets/icon-512.png"><meta name="theme-color" content="#0b1240">
-<link rel="preload" href="/assets/anek-latin.woff2" as="font" type="font/woff2" crossorigin>{pre}<link rel="stylesheet" href="/assets/site.css?v={V}">
-<script type="application/ld+json">{json.dumps({"@context":"https://schema.org","@graph":g},ensure_ascii=False)}</script>
-</head>
-<body{" class=solid" if "s plain" in body else ""}>
-<a class="skip" href="#main">{'मुख्य सामग्री पर जाएँ' if hi else 'Skip to content'}</a>
-<header class="top"><div class="w"><a class="logo" href="{'/hi/' if hi else '/'}">{MARK}IndianPol</a><nav aria-label="Main">{links}</nav>
-<a class="btn" href="{demo}">{'डेमो बुक करें' if hi else 'Book a demo'}</a><details class="menu"><summary>{'मेन्यू' if hi else 'Menu'}</summary><div>{links}</div></details></div></header>
-<main id="main">
-'''
-    foot=f'''
-</main>
-<footer><div class="w"><div class="fg"><div><a class="logo" href="/">{MARK}IndianPol</a><p>Constituency management software for political offices in India.</p><p><a href="tel:{TEL}">+91 80529 02267</a><br><a href="{WAT}" rel="noopener">Chat on WhatsApp</a></p></div>
-<div><p class="h">Platform</p><ul>{li(PAGES)}</ul></div><div><p class="h">Who it is for</p><ul>{li(ROLES)}</ul></div><div><p class="h">More</p><ul>{li([('/guides/grievance-register/','Grievance register guide'),('/#faq','Questions'),('/privacy/','Privacy policy'),('/hi/','हिन्दी')])}</ul></div></div>
-<p class="fb">© {datetime.date.today().year} IndianPol. Built in India.</p></div></footer>
-<script src="/assets/site.js?v={V}" defer></script>
-</body>
-</html>
-'''
-    out='404.html' if path=='/404' else path.strip('/')+('/' if path!='/' else '')+'index.html'
-    if os.path.dirname(out): os.makedirs(os.path.dirname(out),exist_ok=True)
-    open(out,'w',encoding='utf-8').write(head+body+foot)
-    if index: urls.append(path)
+"""Builds every page of the IndianPol website.
 
-STATES='Andhra Pradesh|Arunachal Pradesh|Assam|Bihar|Chhattisgarh|Delhi|Goa|Gujarat|Haryana|Himachal Pradesh|Jammu &amp; Kashmir|Jharkhand|Karnataka|Kerala|Madhya Pradesh|Maharashtra|Manipur|Meghalaya|Mizoram|Nagaland|Odisha|Punjab|Rajasthan|Sikkim|Tamil Nadu|Telangana|Tripura|Uttar Pradesh|Uttarakhand|West Bengal|Other'.split('|')
-RO=['Member of Parliament (MP)','Member of Legislative Assembly (MLA)','Member of Legislative Council (MLC)','Municipal councillor','Zila Panchayat member','Party organisation','Constituency office staff','Political consultant','Other']
-CH=['Managing citizen grievances','Coordinating volunteers and field workers','Building a digital presence','Seeing what is happening across wards','Running the constituency office','Communicating with citizens','All of these']
-def opts(l): return ''.join(f'<option>{x}</option>' for x in l)
-def form(hi=False):
-    t=dict(h='निजी डेमो बुक करें',p='कुछ जानकारी दीजिए। हमारी टीम 24 घंटे के भीतर आपसे संपर्क करेगी। कोई बाध्यता नहीं है।',n='पूरा नाम',r='आपकी भूमिका',c='निर्वाचन क्षेत्र (वैकल्पिक)',s='राज्य',m='मोबाइल नंबर',q='सबसे बड़ी चुनौती (वैकल्पिक)',sel='चुनें',b='डेमो बुक करें',pr='हम यह जानकारी केवल आपसे संपर्क करने के लिए उपयोग करते हैं।',pl='गोपनीयता नीति',snd='भेजा जा रहा है…',fail='अनुरोध नहीं भेजा जा सका। दोबारा कोशिश करें या +91 80529 02267 पर कॉल करें।',ok='आपका अनुरोध मिल गया',okp='हम 24 घंटे के भीतर आपके दिए नंबर पर संपर्क करेंगे।',o='या सीधे बात करें',w='WhatsApp पर बात करें') if hi else dict(h='Book a private demo',p='Tell us a little about your office. We will contact you within 24 hours, and there is no obligation.',n='Full name',r='Your role',c='Constituency (optional)',s='State',m='Mobile number',q='Biggest challenge right now (optional)',sel='Select',b='Book a demo',pr='We use these details only to contact you about IndianPol.',pl='Privacy policy',snd='Sending…',fail='Your request was not sent. Try again, or call +91 80529 02267.',ok='Your request has been received',okp='We will contact you within 24 hours on the number you gave.',o='Or talk to us directly',w='Chat on WhatsApp')
-    return f'''<section class="s photo" id="contact" style="background-image:url(/assets/img/contact.webp)"><div class="w two"><div><h2>{t['h']}</h2><p>{t['p']}</p><p style="margin-top:24px"><strong>{t['o']}</strong><br><a href="tel:{TEL}">+91 80529 02267</a><br><a href="{WAT}" rel="noopener">{t['w']}</a></p></div>
-<div><form id="demo" action="https://formspree.io/f/mbdeawgv" method="post" data-sending="{t['snd']}" data-fail="{t['fail']}"><input type="hidden" name="_subject" value="New IndianPol demo request"><div class="hp" aria-hidden="true"><input name="_gotcha" tabindex="-1" autocomplete="off" aria-label="Leave empty"></div>
-<div><label for="n">{t['n']}</label><input id="n" name="name" autocomplete="name" required></div>
-<div><label for="m">{t['m']}</label><input id="m" name="mobile" type="tel" inputmode="tel" autocomplete="tel" pattern="[0-9+ \\-]{{10,16}}" title="10 digits" required></div>
-<div><label for="r">{t['r']}</label><select id="r" name="role" required><option value="">{t['sel']}</option>{opts(RO)}</select></div>
-<div><label for="s">{t['s']}</label><select id="s" name="state" required><option value="">{t['sel']}</option>{opts(STATES)}</select></div>
-<div class="f"><label for="c">{t['c']}</label><input id="c" name="constituency"></div>
-<div class="f"><label for="q">{t['q']}</label><select id="q" name="challenge"><option value="">{t['sel']}</option>{opts(CH)}</select></div>
-<p class="f note">{t['pr']} <a href="/privacy/">{t['pl']}</a></p><p class="f msgbox" role="alert"></p><div class="f"><button class="btn">{t['b']}</button></div></form>
-<div class="ok" id="ok" tabindex="-1" hidden><h3>{t['ok']}</h3><p>{t['okp']}</p></div></div></div></section>'''
-def faq(q): return '<div class="faq">'+''.join(f'<details><summary>{a}</summary><p>{b}</p></details>' for a,b in q)+'</div>'
-def pair(x): return '<ul class="rows pair">'+''.join(f'<li><h3>{a}</h3><p>{b}</p></li>' for a,b in x)+'</ul>'
+Run from the repository root:   python3 _build/build.py
 
-AUTO='<svg class="ride" viewBox="0 0 92 66" aria-hidden="true"><path d="M9 34V13C9 7 13 4 20 4h36c7 0 11 3 14 10l9 22h-9L61 15H40v20z" fill="#ffc63a"/><path d="M9 20h23v14H9z" fill="#1c2247"/><path d="M61 15l9 21H58V15z" fill="#cfe6f7"/><path d="M6 33h30v11h18l5-12h20c5 2 7 8 7 15h-9l-6 5H6z" fill="#238052"/><path d="M34 33h10v11H34z" fill="#8a4a2b"/><circle cx="83" cy="40" r="3" fill="#fff1c4"/><circle cx="22" cy="53" r="9" fill="#151a38"/><circle cx="22" cy="53" r="3.500" fill="#cfd6ee"/><circle cx="78" cy="53" r="8" fill="#151a38"/><circle cx="78" cy="53" r="3" fill="#cfd6ee"/></svg>'
-def ch(v,b,c=''): return f'<section class="ch {c}" data-v="{v}"><div class="w"><div class="pane">{b}</div></div></section>'
-DOCK=[('requests','Requests'),('citizens','Citizens'),('volunteers','Volunteers'),('analytics','Ward report'),('messages','Messages'),('presence','Public website')]
-home=f'''<div class="story" id="story"><div class="stage"><div class="view">{POST}<canvas id="world" role="img" aria-label="An interactive 3D model of an Indian constituency with twelve wards"></canvas>
-<button class="btn alt fab need3d" data-open="explore">Explore freely</button>
-<div class="ui" id="explore" role="dialog" aria-label="Explore the constituency" hidden><div class="bar"><p id="lensay"></p><button class="x" data-close>Close</button></div><div class="low"><label class="tod" style="color:#fff;margin:0">Night <input type="range" id="tod" min="0" max="100" aria-label="Time of day, from night to morning"> Morning</label><div id="dock">{''.join(f'<button data-l="{a}">{b}</button>' for a,b in DOCK)}</div></div></div>
-<div class="ui" id="game" role="dialog" aria-label="Run the office for a morning" hidden><div class="bar"><p id="gstat" aria-live="off"></p><button class="x" data-close>Close</button></div><div id="gbody"></div><div class="low"><div id="cards"></div><div id="desks" hidden>{''.join(f'<button class="btn" data-d="{d}">{d}</button>' for d in ['Water','Electricity','Roads','Office PA'])}</div></div></div>
-<div id="tip" role="status" hidden></div></div></div>
-<div class="chs">
-{ch('hero',f"""<h1>See your whole constituency</h1><p style="margin-top:18px">IndianPol is constituency management software for MLAs, MPs, councillors and panchayat leaders. Every grievance, volunteer and ward in one place.</p>
-<form class="nameform" data-fly="1"><label for="nm1">Put your constituency on the signboard</label><div><input class="nm" id="nm1" maxlength="26" placeholder="Your constituency" autocomplete="off"><button class="btn">Show me</button></div></form><div class="acts"><a class="btn alt" href="#contact">Book a demo</a><button class="btn alt need3d" data-open="explore">Explore freely</button></div>""")}
-{ch('requests','<h2>Someone is waiting for your office</h2><p>No water in one ward. A dark street in another. A pension file nobody can find. In a chat group, they scroll away. Here, each one has a place on the map.</p><p class="hint need3d">Tap a bubble to read the request.</p>')}
-{ch('resolve','<h2>Fix one street light</h2><p>Ward 4 has been dark since Monday. Take the request from first message to final reply.</p><ol id="steps"><li class="on">Request logged</li><li>Owner and deadline set</li><li>Work done</li><li>Citizen informed</li></ol><button class="btn need3d" id="fix">Assign to the ward lead</button><p id="fixsay" aria-live="polite"></p><p><a href="/grievance-management-software/" style="color:#fff">How grievance management works</a></p>')}
-{ch('citizens','<h2>Every home has a history</h2><p>When someone walks in, your staff can see what they asked before and what your office did about it.</p><p class="hint need3d">Tap any building.</p><p><a href="/political-crm/" style="color:#fff">See the political CRM</a></p>')}
-{ch('volunteers','<h2>Your people, on the right street</h2><p>Give volunteers a ward, a task and a time. See who is active and where you need more hands.</p><p><a href="/volunteer-management-software/" style="color:#fff">See volunteer management</a></p>')}
-{ch('analytics','<h2>The tallest ward needs you first</h2><p>Open requests, ward by ward. You can see where the work is piling up before anyone calls to complain.</p><p class="hint need3d">Tap a ward for its report.</p>')}
-{ch('messages','<h2>Speak to one ward, or all twelve</h2><p>Send water timings only to the people they affect, by SMS, WhatsApp or email.</p><div id="wards" class="need3d"><button data-w="-1" aria-pressed="true">Everyone</button><button data-w="3" aria-pressed="false">Ward 4</button><button data-w="7" aria-pressed="false">Ward 8</button><button data-w="10" aria-pressed="false">Ward 11</button></div>')}
-{ch('presence','<h2>People will look you up</h2><p>Give them something worth finding: a professional website, regular updates and an easy way to report a problem.</p><form class="nameform"><label for="nm2">Try your name on the hoarding</label><div><input class="nm" id="nm2" maxlength="26" placeholder="Your name" autocomplete="off"><button class="btn">Put it up</button></div></form>')}
-{ch('dawn','<h2>By morning, everyone knows what to do</h2><p>That is a well-run office. We can set up yours in 7 days.</p><div class="acts"><a class="btn" href="#contact">Book a demo</a><button class="btn alt need3d" data-open="explore">Explore freely</button></div>','day')}
-</div></div>
-<section class="s photo play" style="background-image:url(/assets/img/town.webp)"><div class="w" style="width:100%"><h2>Could you run the office?</h2><p style="font-size:21px">Eight citizens, four desks and very little patience. It takes about a minute.</p><div class="acts"><button class="btn need3d" data-open="game">Play the morning</button></div></div></section>
-<section class="s"><div class="w two"><div><h2>Count the hours you lose</h2><p>Use your own numbers. The answer is the time your staff spend searching, forwarding and asking again.</p><form id="calc" style="margin-top:40px"><div><label for="ca">Requests in a day: <b id="av">60</b></label><input type="range" id="ca" name="a" min="10" max="400" step="5" value="60"></div><div><label for="cb">Minutes spent chasing each one: <b id="bv">4</b></label><input type="range" id="cb" name="b" min="1" max="20" value="4"></div></form></div>
-<div><p class="big" id="hrs" aria-live="polite">100</p><p style="font-size:24px;color:var(--ink);font-weight:600;margin-top:22px">hours a month, or <span id="days">13</span> full working days</p><p class="note">Based on 25 working days a month and 8 hours a day.</p></div></div></section>
-<section id="who"><div class="w" style="padding-top:20px;padding-bottom:36px"><h2>Which seat do you hold?</h2></div><div class="seats">{''.join(f'<a class="seat" href="{a}">{img(i,"")}<span><strong>{b}</strong>{t}</span></a>' for a,b,i,t in [
-('/mla-office-software/','MLA or MLC','office','One list of what citizens asked for, who has it and what is late.'),('/mp-constituency-management/','Member of Parliament','mp','Every assembly segment in one view, with access for coordinators.'),('/ward-management-software/','Councillor','ward','Water, roads, lights and garbage, sorted and followed up.'),('/panchayat-management/','Panchayat leader','village','Scheme records and village works, on the phone you carry.')])}</div></section>
-<section class="s sky" id="setup"><div class="w"><h2>On the road in 7 days</h2><p>Our team does the setup and brings in your existing lists. Most staff are comfortable after 2 to 3 hours of training. Plans are quarterly or annual, with no long-term lock-in.</p><div class="road">{AUTO}<ol>
-<li><b>Day 1</b><h3>Consultation</h3><p>A confidential 60-minute session on your constituency and team.</p></li><li><b>Days 2 to 4</b><h3>Configuration</h3><p>Your wards, staff roles, contacts and volunteer records are set up.</p></li><li><b>Days 5 and 6</b><h3>Training</h3><p>Staff and volunteer leads practise with real situations.</p></li><li><b>Day 7 onward</b><h3>Go live</h3><p>You start, with a dedicated account manager and monthly calls.</p></li></ol></div></div></section>
-<section class="s photo" id="security" style="background-image:url(/assets/img/security.webp)"><div class="w two"><div><h2>Your data stays yours</h2><p>IndianPol never sells or shares your data, runs no ads, and does not analyse your political data for third parties.</p></div><ul class="rows"><li><h3>Encrypted</h3><p>AES-256 for stored data and TLS 1.3 while it travels.</p></li><li><h3>Hosted in India</h3><p>Your data is stored on servers located in India.</p></li><li><h3>Access by role</h3><p>You decide who can see, edit or export, down to ward level.</p></li><li><h3>Full audit trail</h3><p>Every action is logged with the user and the time.</p></li></ul></div></section>
-<section class="s" id="about"><div class="w"><blockquote>“We spent years working alongside political offices across India and saw the same problem everywhere: capable leaders trying to serve citizens with tools built for something else.”</blockquote><p style="margin-top:24px">The founders, IndianPol</p></div></section>
-<section class="s sky" id="faq"><div class="w two"><div><h2>Questions leaders ask us</h2><p>Something else on your mind? <a href="{WAT}" rel="noopener">Ask on WhatsApp</a>.</p></div>{faq([
-('What is constituency management software?','It is one system for the work of a political office: recording citizen requests, assigning them to staff, tracking them until they are resolved, coordinating volunteers and reporting on each ward.'),
-('Is IndianPol only for elections?','No. It is built for year-round constituency work, not as an election campaign tool.'),
-('How much does it cost?','The price depends on the size of your constituency, the number of users, the modules you need and the level of support. We give you a clear figure during the consultation.'),
-('Does it work on mobile?','Yes. It works on Android and iOS phones, so your team can log requests, update cases and coordinate volunteers from the field.'),
-('We already use WhatsApp and Excel. What happens to them?','We bring in your existing contact lists, volunteer records and structured data. You can keep using WhatsApp for everyday conversation, while important requests get an owner and a record in IndianPol.'),
-('Who can see our data?','Only the people in your office that you authorise. Our support team has strict, limited access, used only to help you.')])}</div></section>{form()}'''
-page('/','Constituency Management Software for MLAs and MPs | IndianPol','Constituency management software for MLAs, MPs, councillors and panchayat leaders in India. Track grievances, organise volunteers and see every ward.',home)
+pages/  one HTML file per page, with its title and description at the top
+parts/  pieces that several pages share (header, footer, form and so on)
+A line such as {{contact}} in a page puts parts/contact.html there.
+"""
+import datetime, html, json, os, re
 
-VW={'/grievance-management-software/':('requests','requests'),'/volunteer-management-software/':('volunteers','volunteers'),'/political-crm/':('citizens','citizens'),'/mla-office-software/':('office','office'),'/mp-constituency-management/':('mp','mp'),'/ward-management-software/':('analytics','ward'),'/panchayat-management/':('village','village')}
-def mini(view,im,inner): return f'<section class="mini">{img(im,"","bg",False)}<canvas id="world" data-view="{view}" aria-hidden="true"></canvas><div class="w"><div class="in">{inner}</div></div></section>'
-def seats(rel): return '<section class="seats" style="grid-template-columns:repeat(3,1fr)">'+''.join(f'<a class="seat" style="min-height:400px" href="{a}">{img(VW.get(a,("","contact"))[1])}<span><strong>{t[0].upper()+t[1:]}</strong></span></a>' for a,t in rel)+'</section>'
-def sub(path,title,desc,name,h1,lead,secs,qs,rel):
-    b=mini(*VW[path],f'<p class="crumb"><a href="/">Home</a> / {name}</p><h1>{h1}</h1><p class="lead">{lead}</p><div class="acts"><a class="btn" href="#contact">Book a demo</a><a class="btn alt" href="/#explore">Explore in 3D</a></div>')
-    for i,(h,p,x) in enumerate(secs): b+=f'<section class="s{" sky" if i%2 else ""}"><div class="w"><h2>{h}</h2><p style="margin-bottom:34px;font-size:20px">{p}</p>{x}</div></section>'
-    b+=f'<section class="s{" sky" if len(secs)%2 else ""}"><div class="w two"><h2>Common questions</h2>{faq(qs)}</div></section>{seats(rel)}'
-    page(path,title,desc,b+form(),crumb=name)
-def tbl(h,rows): return '<div class="scroll"><table><thead><tr>'+''.join(f'<th scope="col">{x}</th>' for x in h)+'</tr></thead><tbody>'+''.join('<tr>'+''.join(f'<td>{c}</td>' for c in r)+'</tr>' for r in rows)+'</tbody></table></div>'
-G,V,C=PAGES; A,P,W,N=ROLES; GU=('/guides/grievance-register/','free register guide')
-sub(G[0],'Grievance Management Software for MLA and MP Offices | IndianPol','Log, assign and track every citizen grievance in your political office, with ward-wise reports, deadlines and updates to the citizen when a case is resolved.',G[1],'Grievance management software for political offices','Every request that reaches your office gets a number, an owner and a deadline, and stays on the list until it is resolved.',
-[('What happens to one request','The same five steps apply whether a citizen calls, visits or writes online.',pair([('Received','Staff log the citizen, ward and problem, wherever the request came from.'),('Assigned','It goes to the right person by ward, category or priority.'),('Followed up','A deadline is set, and an alert is raised when a case runs late.'),('Resolved','The result is recorded and the citizen is notified.'),('Reported','You see resolution rates, open cases and trends by ward.')])),
-('Compared with WhatsApp and paper','A chat is good for conversation. A grievance needs a record.',tbl(['What you need to know','WhatsApp or paper','IndianPol'],[('Who is handling it?','Ask around','Named owner on every case'),('Is it late?','Someone has to remember','Deadline and escalation alert'),('What is open in Ward 7?','Search old messages','Filter by ward'),('Was the citizen told?','Often unclear','Notified on resolution'),('Who changed the record?','No history','Logged with user and time')]))],
-[('Can we log requests from people who walk in?','Yes. Phone calls, visits and online requests all go into the same list.'),('Can different staff see different wards?','Yes. Access can be limited by role and by ward.'),('We are not ready for software. Where do we start?','Start with a good register. Our <a href="/guides/grievance-register/">free guide and template</a> shows the columns and the weekly routine.')],[A,W,GU])
-sub(V[0],'Volunteer Management Software for Political Teams | IndianPol','Organise party workers and volunteers ward by ward. Assign tasks, coordinate events, track attendance and message the right group from your phone.',V[1],'Volunteer management for political teams','Turn a long contact list into a ward-wise team you can organise from your phone.',
-[('Know your team','Keep one current list instead of many copies in different phones.',pair([('Ward-wise database','Profiles, ward assignments and skills for each volunteer or karyakarta.'),('Tasks and events','Give each person a clear task and record check-ins at events.'),('Activity','See who is active, who is unavailable and where you need more people.'),('Group messages','Send to one ward or one team, and track delivery.')]))],
-[('Can we import our existing volunteer list?','Yes. Our team moves your existing volunteer records during setup.'),('Can a ward lead manage only their own team?','Yes. Local access controls limit what each person can see and change.')],[A,C,P])
-sub(C[0],'Political CRM Software for India | IndianPol','A political CRM for Indian constituency offices: ward-wise citizen records, contact history, tasks and segmented communication, hosted in India.',C[1],'A political CRM made for constituency work','Keep citizens, ward leaders and key contacts in one place, with the full history of what each person asked and what your office did.',
-[('What the record holds','Most CRMs are built for sales. Here, the important history is service.',pair([('Citizen','Contact details, ward and every past case.'),('Case history','Requests, assignments, escalations and results.'),('Office tasks','What staff need to do next, and by when.'),('Communication','Messages sent by ward, issue or interest, with delivery tracking.')])),
-('Handle personal data with care','A list of citizens is sensitive. Collect only what the office needs, tell people why you are collecting it, and limit who can export it.','<ul class="t"><li>Role-based and ward-level access</li><li>An audit trail for every action</li><li>Encrypted storage on servers in India</li></ul>')],
-[('Is this an election campaign tool?','No. IndianPol is designed for year-round constituency work.'),('Can we move data from Excel?','Yes. We bring in contact lists and other structured data during setup.')],[G,V,P])
-sub(A[0],'MLA Office Management Software | IndianPol','MLA office management software to track citizen requests, see open cases by ward, organise volunteers and keep a professional public presence year-round.','MLA office software','MLA office management software','An MLA answers to lakhs of citizens. IndianPol gives your office one list of what they asked for, who is handling it and what is late.',
-[('What changes in your office','Your staff keep doing the same work, with a system behind it.',tbl(['Today','With IndianPol'],[('Hundreds of messages a day with no system','Every request logged, assigned and tracked'),('No view of which wards are underserved','Open cases and trends for each ward'),('Volunteers mobilised by hand','An organised network, ready for tasks and events'),('Little public presence between elections','A professional online presence all year')])),
-('Who uses it','Each person sees what they need.',pair([('You','Open cases, late cases and ward trends.'),('Your PA and office staff','New requests, assignments and follow-ups.'),('Ward leads','Their own ward’s cases and volunteers.')]))],
-[('How long does setup take?','Most offices are working within 7 days, including training.'),('Do my staff need computers?','No. The platform works on Android and iOS phones.')],[G,V,GU])
-sub(P[0],'MP Constituency Management Software | IndianPol','Constituency management for Members of Parliament: one dashboard across every assembly segment, coordinator access and project tracking.','MP constituency management','Constituency management for Members of Parliament','A parliamentary constituency spans several assembly segments and lakhs of citizens. IndianPol brings them into one view.',
-[('Local work, central view','Coordinators run their own segment while your office sees the whole constituency.',tbl(['Today','With IndianPol'],[('Segment coordinators work separately','Access for each segment, with central reporting'),('No single view of the constituency','One dashboard across all segments'),('Projects tracked by hand','Progress logged for each development project'),('Different messages in each area','Communication managed from one place')]))],
-[('Can coordinators be limited to one segment?','Yes. Access can be set for each segment.'),('Can we track development projects?','Yes. Project progress can be logged and followed.')],[A,G,C])
-sub(W[0],'Ward Management Software for Municipal Councillors | IndianPol','Ward management software for municipal councillors. Sort water, road, lighting and garbage complaints, follow up with departments and update citizens.','Ward management','Ward management software for municipal councillors','Water, roads, street lights, garbage. Record each complaint, send it to the right department and tell the citizen when it is done.',
-[('From complaint to closure','Ward problems are local and urgent, so the process has to be quick.',pair([('Sort','Every complaint gets a category when it is logged.'),('Escalate','Built-in steps for taking a case to the right department.'),('Update','Citizens are notified automatically when the case is resolved.'),('Compare','See which problems return most often in your ward.')]))],
-[('Will citizens know the status of their complaint?','They are notified when it is resolved.'),('Is it suitable for one ward?','Yes. The setup and price depend on the size of your area and team.')],[G,V,GU])
-sub(N[0],'Panchayat Management Software for Local Leaders | IndianPol','Software for panchayat leaders to keep scheme beneficiary records, track development works and follow citizen requests from a phone.','Panchayat management','Software for panchayat leaders','Keep scheme records, development works and citizen requests together, on the phone you already carry.',
-[('Made for village work','Offices are small, distances are long and the signal is not always good.',pair([('Scheme beneficiaries','Scheme-wise records that show who has applied and what is pending.'),('Development works','Follow each project with milestones.'),('Citizen requests','Log a problem on the spot and follow it with the block office.'),('Low bandwidth','Designed for phones and rural connections.')]))],
-[('Do we need a computer?','No. IndianPol works on Android and iOS phones.'),('Will someone train us?','Yes. Training is part of the setup.')],[G,W,GU])
+HERE = os.path.dirname(os.path.abspath(__file__))
+SITE = 'https://indianpol.com'
+PHONE, PHONE_TEXT = '+918052902267', '+91 80529 02267'
+WHATSAPP = 'https://wa.me/918052902267?text='
+VERSION = datetime.datetime.now().strftime('%y%m%d%H%M')
+VILLAGES = [('Bhaluahi', 110, 85), ('Amrai', 290, 75), ('Kesri Tola', 320, 160), ('Pipra Kalan', 270, 235), ('Dhanpur', 140, 235), ('Bel Tola', 85, 165)]
+VILLAGES_HI = ['भलुआही', 'अमराई', 'केसरी टोला', 'पिपरा कलाँ', 'धनपुर', 'बेल टोला']
+LAND = 'M60,120 C50,60 120,30 200,35 C290,30 360,60 365,130 C372,200 330,270 240,272 C150,278 70,250 55,190 Z'
 
-cols=[('Token number','Lets anyone find the case again'),('Date received','Shows how long the citizen has waited'),('Name and mobile','So you can tell them the result'),('Ward or village','Shows where problems collect'),('Category','Water, road, electricity, pension and so on'),('Problem in one line','Keeps the list readable'),('Staff owner','One person, never “the office”'),('Department and reference','Needed for every follow-up'),('Due date','Makes a late case visible'),('Status','Open, in progress, resolved or cannot be done'),('Citizen informed','A case is not finished until they know')]
-page(GU[0],'MLA Office Grievance Register: Format and Free Template','How to set up a grievance register in an MLA, MP or councillor’s office: the columns to use, a daily and weekly routine, and a free template for Excel.',f'''<article class="s plain day"><div class="w prose"><p class="crumb"><a href="/">Home</a> / Grievance register guide</p><h1>How to set up a grievance register in a political office</h1>
-<p class="lead">You do not need software to stop losing citizens’ requests. You need one list, one owner for each case and one weekly review.</p><div class="acts"><a class="btn" href="/assets/grievance-register-template.csv" download>Download the template</a></div><p class="note">A CSV file that opens in Excel and Google Sheets.</p>
-<h2>The columns to use</h2>{tbl(['Column','Why it matters'],cols)}
-<h2>The rule that makes it work</h2><p>Every request goes into the register before anyone acts on it. That includes a request made at a wedding, a call to your personal number and a message in a group. If it is not in the register, the office has not received it.</p>
-<h2>A simple routine</h2><h3>When a request arrives</h3><ol class="t"><li>Write it in the register and give the citizen the token number.</li><li>Choose one staff owner and a due date.</li><li>Record the department, and the letter or reference number once you have it.</li></ol>
-<h3>Every morning</h3><p>Look at the cases due today and those already late. Each owner says what the next step is.</p>
-<h3>Every week</h3><p>Count new, closed and late cases for each ward. A category that keeps returning is usually one larger problem, such as an old pipeline, and deserves its own meeting with the department.</p>
-<h2>Closing a case honestly</h2><p>Some requests cannot be met. Record the reason and tell the citizen. People accept a clear no more easily than silence, and your list stays truthful.</p>
-<h2>Protect people’s information</h2><p>The register holds names, phone numbers and private problems. Limit who can open it, do not post photos of it in groups, and use the numbers only for the purpose the citizen gave them.</p>
-<h2>When a spreadsheet is no longer enough</h2><ul class="t"><li>Several people edit it and entries go missing.</li><li>Field workers cannot update it from a phone.</li><li>Nobody notices late cases without checking by hand.</li><li>You need different access for different wards.</li></ul><p>At that point, look at <a href="/grievance-management-software/">grievance management software</a>. IndianPol can bring in the register you have already built.</p></div></article>'''+form(),crumb='Grievance register guide')
+ICONS = {
+    'inbox': '<path d="M4 13h4l2 3h4l2-3h4M5 5h14l1 8v6H4v-6z"/>',
+    'calendar': '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',
+    'users': '<circle cx="9" cy="8" r="3"/><path d="M3 20c0-3 3-5 6-5s6 2 6 5M16 11a3 3 0 1 0 0-6M21 20c0-2.400-1.600-4.200-4-4.800"/>',
+    'map': '<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14"/>',
+    'message': '<path d="M4 5h16v11H9l-5 4z"/>',
+    'file': '<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/>',
+    'pin': '<path d="M12 21s-7-6.200-7-11a7 7 0 0 1 14 0c0 4.800-7 11-7 11z"/><circle cx="12" cy="10" r="2.500"/>',
+    'key': '<circle cx="8" cy="12" r="4"/><path d="M12 12h9M18 12v3M21 12v2"/>',
+    'list': '<path d="M8 6h12M8 12h12M8 18h12M4 6h.010M4 12h.010M4 18h.010"/>',
+    'phone': '<path d="M5 4h4l2 5-3 2a11 11 0 0 0 5 5l2-3 5 2v4a2 2 0 0 1-2 2A17 17 0 0 1 3 6a2 2 0 0 1 2-2z"/>',
+    'wa': '<path d="M5 19l1.200-3.600A7.500 7.500 0 1 1 9 18.600zM9.500 9.500c.3 1.600 1.600 3.400 3.600 4.200l1.200-1 1.700.8c-.2 1-1 1.700-2 1.600-3-.3-5.800-3.200-6-6.100 0-1 .7-1.800 1.600-2l.8 1.700z"/>',
+    'arrow': '<path d="M5 12h14M13 6l6 6-6 6"/>',
+    'check': '<path d="m5 12.500 4.500 4.500L19 7.500"/>',
+    'cross': '<path d="M7 7l10 10M17 7 7 17"/>',
+    'play': '<path d="M8 5v14l11-7z" fill="currentColor"/>',
+    'clock': '<circle cx="12" cy="12" r="8.500"/><path d="M12 7.500V12l3 2"/>',
+    'chart': '<path d="M5 20V10M12 20V4M19 20v-7"/>',
+    'home': '<path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/>',
+    'rupee': '<path d="M7 5h10M7 9h10M7 5h3.500a4 4 0 0 1 0 8H7l7 7"/>',
+    'globe': '<circle cx="12" cy="12" r="8.500"/><path d="M3.500 12h17M12 3.500c2.500 2.600 3.500 5.500 3.500 8.500s-1 5.900-3.500 8.500c-2.500-2.600-3.500-5.500-3.500-8.500s1-5.900 3.500-8.500z"/>',
+    'mic': '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
+}
+ROLES = json.load(open(f'{HERE}/roles.json', encoding='utf-8'))
+used_land = [False]
 
-page('/privacy/','Privacy Policy | IndianPol','How IndianPol handles the details you share through this website.',f'''<article class="s plain day"><div class="w prose"><p class="crumb"><a href="/">Home</a> / Privacy policy</p><h1>Privacy policy for this website</h1><p class="lead">This page covers indianpol.com. Customers’ constituency data is covered by their agreement with IndianPol.</p>
-<h2>What we collect</h2><p>When you book a demo, we receive your name, mobile number, role and state, plus your constituency and main challenge if you add them.</p>
-<h2>Why we collect it</h2><p>We use these details to contact you about IndianPol. We do not sell them or use them for advertising.</p>
-<h2>Services involved</h2><p>The form is delivered to us by Formspree. If you message us on WhatsApp, WhatsApp’s own policy also applies. The site is hosted on GitHub Pages, which may log technical details such as your IP address. We do not use advertising or analytics cookies.</p>
-<h2>Your choices</h2><p>To see, correct or delete the details you sent us, call <a href="tel:{TEL}">+91 80529 02267</a> or <a href="{WA}" rel="noopener">message us on WhatsApp</a>.</p></div></article>''',crumb='Privacy policy')
 
-hi=mini('hero','hero',f'''<h1>अपना जनसंपर्क कार्यालय व्यवस्थित ढंग से चलाएँ, WhatsApp से नहीं</h1><p class="lead">IndianPol विधायकों, सांसदों, पार्षदों और पंचायत प्रतिनिधियों के लिए निर्वाचन क्षेत्र प्रबंधन सॉफ़्टवेयर है। हर जन शिकायत दर्ज करें, कार्यकर्ताओं को संगठित करें और हर वार्ड की स्थिति एक ही जगह देखें।</p><div class="acts"><a class="btn" href="#contact">डेमो बुक करें</a><a class="btn alt" href="{WAT}" rel="noopener">WhatsApp पर बात करें</a></div>''')+f'''<section class="s" id="modules"><div class="w"><h2>एक रिकॉर्ड, छह सुविधाएँ</h2>{pair([('जन शिकायत प्रबंधन','फ़ोन, मुलाक़ात और ऑनलाइन आए अनुरोध दर्ज करें। हर मामले को ज़िम्मेदार व्यक्ति और समय-सीमा दें, और समाधान होने पर नागरिक को सूचित करें।'),('कार्यकर्ता प्रबंधन','वार्ड के अनुसार कार्यकर्ताओं की सूची, काम, कार्यक्रम और सक्रियता।'),('नागरिक और संपर्क रिकॉर्ड','नागरिकों, वार्ड प्रमुखों और मुख्य संपर्कों का पूरा इतिहास।'),('संवाद','SMS, WhatsApp और ईमेल से सही वार्ड या समूह तक संदेश।'),('विश्लेषण','वार्डों की तुलना, समाधान की दर और बार-बार आने वाली समस्याएँ।'),('डिजिटल उपस्थिति और छवि','पेशेवर वेबसाइट, सोशल मीडिया प्रबंधन और जनता की राय पर नज़र।')])}</div></section>
-<section class="s sky" id="who"><div class="w"><h2>किसके लिए</h2><p>विधायक, विधान परिषद सदस्य, सांसद, नगर पार्षद, पंचायत प्रतिनिधि, पार्टी संगठन और उनके कार्यालय।</p></div></section>
-<section class="s" id="setup"><div class="w two"><div><h2>7 दिनों में शुरुआत</h2><p>पूरी व्यवस्था हमारी टीम करती है और आपकी मौजूदा सूचियाँ भी जोड़ती है।</p></div><ol class="rows"><li><h3>परामर्श</h3><p><b>दिन 1.</b> आपके क्षेत्र और टीम पर 60 मिनट की गोपनीय बातचीत।</p></li><li><h3>व्यवस्था</h3><p><b>दिन 2 से 4.</b> वार्ड, कर्मचारियों की भूमिकाएँ और पुराना डेटा।</p></li><li><h3>प्रशिक्षण</h3><p><b>दिन 5 और 6.</b> आपके कार्यालय की वास्तविक स्थितियों के साथ अभ्यास।</p></li><li><h3>काम शुरू</h3><p><b>दिन 7 से.</b> समर्पित अकाउंट मैनेजर के साथ।</p></li></ol></div></section>
-<section class="s photo" style="background-image:url(/assets/img/security.webp)"><div class="w"><h2>आपका डेटा आपका ही रहता है</h2><p>डेटा एन्क्रिप्टेड है और भारत में स्थित सर्वरों पर रखा जाता है। कौन क्या देख सकता है, यह आप तय करते हैं। हम आपका डेटा न बेचते हैं, न साझा करते हैं।</p></div></section>'''+form(True)
-page('/hi/','विधायक और सांसद कार्यालय प्रबंधन सॉफ़्टवेयर | IndianPol','विधायकों, सांसदों, पार्षदों और पंचायत प्रतिनिधियों के लिए सॉफ़्टवेयर। जन शिकायतें दर्ज करें, कार्यकर्ता संगठित करें, हर वार्ड की स्थिति देखें।',hi,lang='hi')
-page('/404','Page not found | IndianPol','This page does not exist.','<section class="mini">'+img("security","","bg",False)+'<div class="w"><div class="in"><h1>This page does not exist</h1><p class="lead">The link may be old or mistyped.</p><div class="acts"><a class="btn" href="/">Go to the home page</a></div></div></div></section>',index=False)
-d=datetime.date.today().isoformat()
-open('sitemap.xml','w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join(f'<url><loc>{U}{u}</loc><lastmod>{d}</lastmod></url>\n' for u in urls)+'</urlset>\n')
-open('robots.txt','w').write(f'User-agent: *\nAllow: /\n\nSitemap: {U}/sitemap.xml\n')
-print(len(urls),'pages')
+def icon(name, size=22, width=1.8):
+    return (f'<svg width="{size}" height="{size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="{width}" '
+            f'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{ICONS[name]}</svg>')
+
+
+def land():
+    """The flat map, shown until the 3D one is ready and on phones without 3D."""
+    homes = ''.join(f'<circle cx="{x}" cy="{y}" r="19" fill="#3a52a8" stroke="#9fb2ff" stroke-opacity=".5"/><path d="M{x-9},{y-4}h8v7h-8zM{x+1},{y-1}h8v7h-8z" fill="#f4efe6"/>'
+                    f'<path d="M{x-10},{y-4} {x-5},{y-9} {x},{y-4}zM{x},{y-1} {x+5},{y-6} {x+10},{y-1}z" fill="#d9734a"/>' for _, x, y in VILLAGES)
+    roads = ''.join(f'<path d="M200,150 Q{(200+x)/2+(12 if i%2 else -12):g},{(150+y)/2+(-12 if i%2 else 12):g} {x},{y}"/>' for i, (_, x, y) in enumerate(VILLAGES))
+    return ('<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="land" viewBox="0 0 400 300">'
+            f'<path d="{LAND}" fill="#121e4c" transform="translate(0 7)"/><path d="{LAND}" fill="#22357f" stroke="#a9bcff" stroke-width="1.600"/>'
+            f'<g stroke="#6f86e0" stroke-width="3" stroke-linecap="round" fill="none" opacity=".8">{roads}</g>{homes}'
+            '<rect x="184" y="140" width="32" height="20" rx="2" fill="#2a4bd7" stroke="#fff" stroke-width="1.500"/><rect x="181" y="136" width="38" height="5" rx="1.500" fill="#f3f5fb"/>'
+            '<path d="M208,136V112M208,113l16,5-16,5" fill="#f2a93b" stroke="#fff" stroke-width="1.200"/></symbol></svg>')
+
+
+def scene(name, label, state, labels='all'):
+    used_land[0] = True
+    colours = state.get('colors') or ['#22a06b'] * 6
+    dots = ''.join(f'<circle class="dot" cx="{x+13}" cy="{y-12}" r="5" fill="{colours[i]}" stroke="#0e1a36" stroke-width="1.500" data-x="{x}" data-y="{y}"/>' for i, (_, x, y) in enumerate(VILLAGES))
+    tags = ''
+    if labels != 'none':
+        names = [v[0] for v in VILLAGES] if labels == 'all' else VILLAGES_HI if labels == 'hi' else []
+        office = 'आपका कार्यालय' if labels == 'hi' else 'Your office'
+        tags = ('<div class="scene-labels" aria-hidden="true">' + ''.join(f'<span data-i="{i}"{" class=on" if state.get("selected") == i else ""}>{n}</span>' for i, n in enumerate(names))
+                + f'<span data-i="6" class="office">{office}</span></div>')
+    return (f'<div class="scene-box{" near" if state.get("focus") else ""}" id="{name}" data-map=\'{json.dumps(state, separators=(",", ":"))}\' role="img" aria-label="{html.escape(label)}">'
+            f'<svg class="map-svg" viewBox="0 0 400 300" aria-hidden="true"><use href="#land"/>{dots}<circle class="sel" r="23" fill="none" stroke="#f2a93b" stroke-width="3" style="display:none"/></svg>{tags}</div>')
+
+
+RED, AMBER, GREEN, VIOLET, IDLE = '#e0484d', '#e39a1e', '#22a06b', '#8b6ce8', '#3a4b7a'
+LOW = [.04] * 6
+SCENES = {
+    'hero': ('A 3D model of a sample constituency. Complaints travel from six villages to the central office.', dict(view='hero', intro='fly', orbit=True, flow={}, heights=LOW)),
+    'problem': ('The same constituency. As you scroll, red columns of unresolved complaints rise over every village.', dict(view='hero', orbit=True, heights=[0] * 6, colors=[AMBER] * 6)),
+    'main': ('Interactive 3D map of six villages. The same information is listed beside it.', dict(view='map', intro='rise', heights=[2/14, 1/14, 0, 2/14, 1/14, 3/14], selected=0)),
+    'contact': ('The same constituency, with every village green and under control.', dict(view='final', good=True, orbit=True, rings={}, heights=[.05] * 6)),
+    'grievance': ('Complaints from six villages arriving at the office. Taller columns have more open cases.', dict(view='map', intro='rise', orbit=True, flow={}, heights=[.62, .42, .12, .5, .34, .86], colors=[RED, AMBER, GREEN, AMBER, GREEN, RED])),
+    'team': ('Team members leaving the office for the villages they are assigned to.', dict(view='hero', intro='rise', orbit=True, flow=dict(out=True, color=VIOLET), heights=[.3, .42, .16, .34, .5, .22], colors=[VIOLET] * 6)),
+    'office': ('A close view of the constituency office, with complaints arriving from every side.', dict(view='low', intro='rise', orbit=True, flow={}, heights=LOW, focus=dict(i=6, r=5.9, y=.2, look=[1.1, .42]))),
+    'mp': ('A whole parliamentary constituency, with every segment connected to one office.', dict(view='final', intro='fly', orbit=True, flow={}, rings=dict(colors=['#9fb2ff'] * 6), heights=[.2, .34, .12, .28, .42, .24], colors=[GREEN, AMBER, GREEN, GREEN, AMBER, GREEN])),
+    'ward': ('Six areas compared by how long complaints take to close. One needs attention.', dict(view='map', intro='rise', orbit=True, rings=dict(colors=[AMBER, AMBER, GREEN, GREEN, AMBER, RED]), heights=[.55, .45, .2, .3, .4, .95], colors=[AMBER, AMBER, GREEN, GREEN, AMBER, RED], selected=5)),
+    'village': ('A close view of one village on the map, with its homes and trees.', dict(view='low', intro='rise', orbit=True, flow={}, heights=[.05, .05, .05, .2, .05, .05], focus=dict(i=3, r=4.5, y=.34, look=[1.16, .98]))),
+    'hi': ('एक नमूना निर्वाचन क्षेत्र का 3D मॉडल। छह गाँवों से शिकायतें कार्यालय तक पहुँचती हैं।', dict(view='hero', intro='fly', orbit=True, flow={}, heights=LOW)),
+}
+
+
+def role(key, heading='h3'):
+    r = ROLES[key]
+    cells = ''.join(f'<i class="{"hot" if d % 7 == 3 else "mid" if d % 5 == 1 else ""}" style="animation-delay:{d*30}ms"></i>' for d in range(r['cells'])).replace(' class=""', '')
+    def items(which, cls, ic): return ''.join(f'<li><span class="{cls}">{icon(ic, 18, 2.6)}</span>{t}</li>' for t in r[which])
+    return (f'<div class="role-panel"><div class="card"><span class="eyebrow red-t">Without a system</span><ul class="clean role-list">{items("without", "no", "cross")}</ul></div>'
+            f'<div class="card"><span class="eyebrow green-t">With IndianPol</span><ul class="clean role-list">{items("with", "ok", "check")}</ul></div>'
+            f'<div class="card"><span class="eyebrow">Your area at a glance</span><div class="cells" aria-hidden="true">{cells}</div><p class="small">{r["cells"]} {r["unit"]}, each coloured by how it is doing (sample).</p></div></div>')
+
+
+def options(items, first):
+    pair = [(i, i) if isinstance(i, str) else i for i in items]
+    return f'<option value="">{first}</option>' + ''.join(f'<option value="{html.escape(v)}">{html.escape(t)}</option>' if v != t else f'<option>{html.escape(t)}</option>' for v, t in pair)
+
+
+def lamps(on):
+    one = (('<circle cx="14" cy="10" r="12" fill="#f2a93b" opacity=".35"/>' if on else '') + f'<path d="M14 18v36M8 54h12" stroke="{"#fff" if on else "#6b7690"}" stroke-width="2.500" stroke-linecap="round"/><path d="M6 12h16l-3-7H9z" fill="{"#f2a93b" if on else "#4a5573"}"/>')
+    return '<span class="lamps">' + ''.join(f'<svg width="28" height="56" viewBox="0 0 28 56" aria-hidden="true">{one}</svg>' for _ in range(3)) + '</span>'
+
+
+RELATED = {
+    'grievance': ('/grievance-management-software/', 'inbox', 'Complaint desk', 'Every complaint with an owner, a deadline and proof.'),
+    'diary': ('/diary-and-tour-planner/', 'calendar', 'Diary and tour planner', 'Meetings, camps and visits, with clashes caught early.'),
+    'volunteer': ('/volunteer-management-software/', 'users', 'Team and volunteers', 'Ward-wise teams, tasks and attendance.'),
+    'crm': ('/political-crm/', 'message', 'Political CRM', 'Citizen records and updates by ward or issue.'),
+    'work': ('/work-record-and-fund-tracker/', 'file', 'Work record and funds', 'Proof of what was done, and what it cost.'),
+    'digital': ('/digital-presence/', 'globe', 'Digital presence', 'Your website and social media, looked after.'),
+    'mla': ('/mla-office-software/', 'home', 'For MLAs and MLCs', 'How it fits an assembly constituency office.'),
+}
+
+
+def related(keys):
+    cards = ''.join('<a class="card module" href="%s"><span class="icon">%s</span><h3 class="h3">%s</h3><p class="small">%s</p></a>' % (RELATED[k][0], icon(RELATED[k][1]), RELATED[k][2], RELATED[k][3]) for k in keys)
+    return f'<section class="section" style="padding-top:0"><div class="wrap"><h2 class="h3" style="margin:clamp(48px,6vw,72px) 0 20px;font-size:24px">Works together with</h2><div class="grid-3">{cards}</div></div></section>'
+
+
+FORM = json.load(open(f'{HERE}/form.json', encoding='utf-8'))
+
+
+def macro(name, args):
+    if name == 'icon': return icon(args[0], *(float(a) if '.' in a else int(a) for a in args[1:]))
+    if name == 'map': label, state = SCENES[args[0]]; return scene('map-' + args[0], label, state, *args[1:])
+    if name == 'role': return role(args[0])
+    if name == 'role-tabs': return ''.join(f'<button type="button" role="tab" class="tab" id="tab-{k}" aria-selected="{"true" if i == 0 else "false"}" aria-controls="role-{k}"{"" if i == 0 else " tabindex=-1"}>{r["label"]}</button>' for i, (k, r) in enumerate(ROLES.items()))
+    if name == 'role-panels':
+        return ''.join(f'<div class="role-tab" id="role-{k}" role="tabpanel" aria-labelledby="tab-{k}"{"" if i == 0 else " hidden"}><h3 class="role-title">{r["head"]}</h3>{role(k)}'
+                       f'<div class="row" style="margin-top:22px"><a class="btn btn-primary" href="#contact" data-role="{html.escape(r["form"])}">{r["cta"]}</a>'
+                       + (f'<a class="btn btn-ghost" href="{r["page"]}">More for {r["more"]}</a>' if r.get('page') else '') + '</div></div>' for i, (k, r) in enumerate(ROLES.items()))
+    if name == 'options': f = FORM[args[1] if len(args) > 1 else 'en']; return options(f[args[0]], f['pick'])
+    if name == 'lamps': return lamps(args[0] == 'on')
+    if name == 'wa': return WHATSAPP + re.sub(r'[^A-Za-z0-9]', lambda m: ''.join(f'%{b:02X}' for b in m[0].encode()), ' '.join(args))
+    if name == 'related': return related(args)
+    if name == 'year': return str(datetime.date.today().year)
+    return expand(open(f'{HERE}/parts/{name}.html', encoding='utf-8').read())
+
+
+def expand(text):
+    return re.sub(r'\{\{([\w-]+)((?:\s+[^{}]+?)?)\}\}', lambda m: macro(m[1], m[2].split()), text)
+
+
+def structured(path, head):
+    org = {"@type": "Organization", "@id": SITE + "/#org", "name": "IndianPol", "url": SITE + "/", "logo": SITE + "/assets/brand/icon-512.png", "contactPoint": {"@type": "ContactPoint", "telephone": PHONE, "contactType": "sales", "areaServed": "IN", "availableLanguage": ["en", "hi"]}}
+    graph = [org]
+    if path == '/':
+        graph += [{"@type": "WebSite", "@id": SITE + "/#site", "name": "IndianPol", "url": SITE + "/", "publisher": {"@id": SITE + "/#org"}},
+                  {"@type": "SoftwareApplication", "name": "IndianPol", "alternateName": "ConstituencyOS", "url": SITE + "/", "applicationCategory": "BusinessApplication", "operatingSystem": "Web, Android, iOS", "description": head['description'], "publisher": {"@id": SITE + "/#org"}},
+                  {"@type": "VideoObject", "name": "You listen. Now your office remembers.", "description": "A 90-second story in Hinglish about how complaints get lost in a political office, and how one shared notebook fixes it.", "thumbnailUrl": SITE + "/assets/media/story-poster.jpg", "contentUrl": SITE + "/assets/media/story.mp4", "uploadDate": "2026-12-25T00:00:00+05:30", "duration": "PT1M27S", "inLanguage": "hi", "publisher": {"@id": SITE + "/#org"}}]
+    elif head.get('crumb'):
+        graph.append({"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": SITE + "/"}, {"@type": "ListItem", "position": 2, "name": head['crumb'], "item": SITE + path}]})
+    return json.dumps({"@context": "https://schema.org", "@graph": graph}, ensure_ascii=False)
+
+
+def main():
+    done = []
+    for name in sorted(os.listdir(f'{HERE}/pages')):
+        raw = open(f'{HERE}/pages/{name}', encoding='utf-8').read()
+        top, body = raw.split('\n---\n', 1)
+        head = dict(line.split(': ', 1) for line in top.strip().splitlines())
+        path, lang = head['path'], head.get('lang', 'en')
+        used_land[0] = False
+        main_html = expand(body)
+        hindi = lang == 'hi'
+        index = head.get('index') != 'no'
+        alt = f'<link rel="alternate" hreflang="en-IN" href="{SITE}/"><link rel="alternate" hreflang="hi-IN" href="{SITE}/hi/"><link rel="alternate" hreflang="x-default" href="{SITE}/">' if path in ('/', '/hi/') else ''
+        extra = '<link rel="preload" href="/assets/fonts/anek-devanagari.woff2" as="font" type="font/woff2" crossorigin>' if hindi else ''
+        page = open(f'{HERE}/parts/layout.html', encoding='utf-8').read()
+        title, desc = html.escape(head['title']), html.escape(head['description'])
+        fill = {'lang': lang, 'title': title, 'description': desc, 'robots': f'<link rel="canonical" href="{SITE}{path}">{alt}' if index else '<meta name="robots" content="noindex">', 'url': SITE + path,
+                'site': SITE, 'version': VERSION, 'extra': extra, 'json': structured(path, head), 'land': land() if used_land[0] else '', 'main': main_html,
+                'header': expand('{{header-hi}}' if hindi else '{{header}}'), 'footer': expand('{{footer}}'), 'bar': expand('{{mobile-bar-hi}}' if hindi else '{{mobile-bar}}'), 'skip': 'मुख्य सामग्री पर जाएँ' if hindi else 'Skip to content'}
+        page = re.sub(r'\[\[(\w+)\]\]', lambda m: fill[m[1]], page)
+        if path == '/':  # links on the homepage stay on the homepage
+            page = page.replace('href="/#', 'href="#')
+        if 'id="contact"' not in page:  # pages without the form send people to the homepage form
+            page = page.replace('href="#contact"', 'href="/#contact"')
+        out = '404.html' if path == '/404' else path.strip('/') + ('/' if path != '/' else '') + 'index.html'
+        if os.path.dirname(out): os.makedirs(os.path.dirname(out), exist_ok=True)
+        open(out, 'w', encoding='utf-8').write(page)
+        if index: done.append((path, head))
+    today = datetime.date.today().isoformat()
+    done.sort(key=lambda p: (p[0] != '/', p[0]))
+    open('sitemap.xml', 'w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join(f'<url><loc>{SITE}{p}</loc><lastmod>{today}</lastmod></url>\n' for p, _ in done) + '</urlset>\n')
+    open('robots.txt', 'w').write(f'User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n')
+    json.dump({"name": "IndianPol", "short_name": "IndianPol", "start_url": "/", "display": "browser", "background_color": "#0e1a36", "theme_color": "#0e1a36", "icons": [{"src": f"/assets/brand/icon-{n}.png", "sizes": f"{n}x{n}", "type": "image/png"} for n in (192, 512)]}, open('site.webmanifest', 'w'), indent=1)
+    print(len(done), 'pages built')
+
+
+main()

@@ -1,0 +1,17 @@
+{
+  "mla": {"label": "MLA / MLC", "more": "MLAs", "head": "Two to four lakh citizens. One small office.", "form": "Member of Legislative Assembly (MLA)", "page": "/mla-office-software/", "cta": "Book a demo for MLAs", "cells": 12, "unit": "wards and gram panchayats",
+    "without": ["Complaints spread across five WhatsApp groups", "The PA keeps the diary in a notebook", "No idea which ward is unhappy"],
+    "with": ["Every complaint has an owner and a deadline", "One morning screen: meetings, late cases, clashes", "A ward heat map before every review meeting"]},
+  "mp": {"label": "MP", "more": "MPs", "head": "15 to 25 lakh citizens across several assembly segments.", "form": "Member of Parliament (MP)", "page": "/mp-constituency-management/", "cta": "Book a demo for MPs", "cells": 6, "unit": "assembly segments",
+    "without": ["Each segment office works its own way", "No single view across segments", "Central scheme follow-ups lost between offices"],
+    "with": ["Segment-wise map and summary in one place", "The same process in every segment office", "Scheme and project tracking across the seat"]},
+  "councillor": {"label": "Councillor", "more": "councillors", "head": "Water, drains, lights and garbage, street by street.", "form": "Municipal Councillor", "page": "/ward-management-software/", "cta": "Book a demo for councillors", "cells": 20, "unit": "streets and mohallas",
+    "without": ["The same pothole reported ten times", "Calls to municipal staff not tracked", "Residents never hear back"],
+    "with": ["Duplicate complaints merged on the map", "Every follow-up with the municipal team logged", "Residents get status updates on WhatsApp"]},
+  "panchayat": {"label": "Panchayat leader", "more": "panchayat leaders", "head": "Rural leadership, with a weak network.", "form": "Gram Pradhan, Mukhiya or Sarpanch", "page": "/panchayat-management/", "cta": "Book a demo for panchayat leaders", "cells": 9, "unit": "villages",
+    "without": ["Scheme lists kept on paper", "Villagers travel to the office to ask for status", "Weak signal in the villages"],
+    "with": ["Scheme tracker by village, such as PM Awas and Ujjwala", "Status by SMS, no travel needed", "Village-wise lists that work on any phone"]},
+  "party": {"label": "Party organisation", "more": "organisations", "head": "Coordinating leaders across districts.", "form": "Party Organization", "cta": "Book a demo for organisations", "cells": 18, "unit": "districts",
+    "without": ["District reports arrive late, in different formats", "Volunteers scattered across WhatsApp", "No view of which leader needs support"],
+    "with": ["District and constituency dashboards", "Volunteer list by booth and ward", "One reporting format for every leader"]}
+}

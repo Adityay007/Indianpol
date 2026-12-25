@@ -1,0 +1,23 @@
+<section class="section night contact" id="contact" aria-labelledby="contact-title"><div class="wrap contact-grid">
+<div class="side"><span class="eyebrow">Book a private demo</span><h2 class="h2" id="contact-title">You listen. <span class="accent">Now your office remembers.</span></h2>
+{{map contact none}}
+<div class="ticks"><span>{{icon check 17 2.6}} Confidential</span><span>{{icon check 17 2.6}} No commitment</span><span>{{icon check 17 2.6}} Reply within 24 hours</span></div>
+<p class="small">Prefer to talk? Call or WhatsApp <a href="tel:+918052902267">+91 80529 02267</a></p></div>
+<div>
+<form class="form" id="demo-form" action="https://formspree.io/f/mbdeawgv" method="post" data-sending="Submitting…" data-fail="There was an issue sending your request. Please try again, or message us on WhatsApp." data-e-name="Please enter your name." data-e-mobile="Please enter a 10-digit Indian mobile number." data-e-role="Please select your role." data-e-state="Please select your state.">
+<input type="hidden" name="_subject" value="New IndianPol Demo Request"><input type="hidden" name="_replyto">
+<h3 class="h3">Tell us a little about your office</h3>
+<div class="field"><label for="f-name">Full name *</label><input id="f-name" name="name" autocomplete="name" required aria-describedby="e-name"><span class="err" id="e-name"></span></div>
+<div class="field"><label for="f-mobile">Mobile number *</label><input id="f-mobile" name="mobile" type="tel" inputmode="tel" autocomplete="tel" placeholder="10-digit mobile" required aria-describedby="e-mobile"><span class="err" id="e-mobile"></span></div>
+<div class="two"><div class="field"><label for="f-role">Your role *</label><select id="f-role" name="role" required aria-describedby="e-role">{{options roles}}</select><span class="err" id="e-role"></span></div>
+<div class="field"><label for="f-state">State *</label><select id="f-state" name="state" required aria-describedby="e-state">{{options states}}</select><span class="err" id="e-state"></span></div></div>
+<div class="field"><label for="f-constituency">Constituency</label><input id="f-constituency" name="constituency" placeholder="For example, Lucknow East"></div>
+<div class="field"><label for="f-challenge">Biggest challenge right now</label><select id="f-challenge" name="challenge">{{options challenges}}</select></div>
+<input type="hidden" name="setup" id="f-setup" disabled><div class="picked" hidden><div><b>From your setup:</b> <span></span></div><button type="button">Remove</button></div>
+<p class="small">We use these details only to contact you about the demo, and never share them. Please don't include citizen records. <a href="/privacy/">Privacy policy</a></p>
+<p class="err fail" role="alert"></p>
+<button class="btn btn-primary" type="submit">Schedule my private demo</button>
+</form>
+<div class="form success" id="demo-done" role="status" tabindex="-1" hidden><span class="icon" style="background:var(--green-soft);color:var(--green)">{{icon check 26 2.4}}</span><h3 class="h3">Your request has reached us</h3><p class="small">We will contact you within 24 hours. WhatsApp is opening with the same details, so you can also message us straight away.</p><a class="btn btn-wa" href="{{wa Hi IndianPol}}" target="_blank" rel="noopener">{{icon wa 18}} Open WhatsApp</a><p class="small">Or call us on <a href="tel:+918052902267">+91 80529 02267</a>.</p></div>
+</div>
+</div></section>
