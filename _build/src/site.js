@@ -37,7 +37,7 @@ const scenes = $$('[data-map]').map((host) => {
 const scene = (id) => scenes.find((s) => s.host.id === id);
 async function start3D() {
   try {
-    const { createMaps } = await import(new URL('./map.js', import.meta.url).href), maps = createMaps();
+    const { createMaps } = await import(new URL('./map.js' + new URL(import.meta.url).search, import.meta.url).href), maps = createMaps();
     scenes.forEach((s) => { s.view = maps.add(s.host, s.state); s.view.labels = s.labels; if (calm) s.view.still(); });
   } catch { /* no WebGL on this device: the drawing stays */ }
 }
